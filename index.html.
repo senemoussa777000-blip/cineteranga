@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101110">
+<title>CinéTeranga — Films & Séries</title>
+<style>
+:root{color-scheme:dark;--bg:#101110;--panel:#191b18;--line:#30322c;--text:#f2f0e9;--muted:#a2a398;--gold:#d7b77e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 6%;position:sticky;top:0;background:#101110f2;z-index:5}
+.logo{font-weight:700;font-size:21px;letter-spacing:-.7px}.logo span{color:var(--gold);font-weight:400}
+button,input{font:inherit}button{cursor:pointer}
+nav{display:flex;gap:10px}
+nav button,.secondary{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px 13px}
+nav button.active{border-color:var(--gold);color:var(--gold)}
+main{max-width:1200px;margin:auto;padding:0 5%}
+.hero{padding:62px 0 40px;border-bottom:1px solid var(--line)}
+.kicker{font-size:10px;letter-spacing:2px;color:var(--gold);font-weight:bold}
+h1{font:500 clamp(36px,6vw,62px)/1.12 Georgia,serif;letter-spacing:-1px;margin:20px 0 14px}
+h1 em{color:var(--gold);font-weight:400}
+.hero p{color:var(--muted);line-height:1.7;font-size:14px}
+.search{display:flex;gap:8px;max-width:650px;margin-top:25px}
+.search input{min-width:0;flex:1;background:var(--panel);border:1px solid #414239;border-radius:10px;padding:15px;color:white;outline:none}
+.search input:focus{border-color:var(--gold)}
+.primary{border:0;border-radius:9px;padding:0 18px;background:var(--gold);color:#171710;font-weight:bold}
+section.catalog{padding:35px 0 60px}
+.heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:22px}
+h2{font:500 29px Georgia,serif;margin:8px 0 0}
+#status{color:var(--muted);font-size:13px;line-height:1.6;padding:20px 0}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:23px 16px}
+.card{min-width:0}
+.poster{aspect-ratio:2/2.85;background:linear-gradient(145deg,#303127,#191b18);border:1px solid var(--line);border-radius:9px;overflow:hidden;position:relative;display:grid;place-items:center}
+.poster img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
+.fallback{color:var(--gold);font:13px Georgia,serif;letter-spacing:2px}
+.save{position:absolute;top:8px;right:8px;background:#101110d9;border:1px solid #ffffff30;color:white;border-radius:7px;padding:7px;z-index:1}
+.save.on{color:var(--gold)}
+.info{padding-top:10px}
+.title{font-size:13px;line-height:1.45;font-weight:bold;overflow-wrap:anywhere}
+.meta{font-size:11px;color:var(--muted);margin-top:6px}
+.card-action{width:100%;text-align:left;background:none;border:0;color:inherit;padding:0}
+footer{border-top:1px solid var(--line);padding:22px 0 28px;color:var(--muted);font-size:11px;line-height:1.8}
+footer strong{color:var(--text)}
+.overlay{position:fixed;inset:0;z-index:10;background:#000c;display:none;place-items:center;padding:18px}
+.modal{position:relative;max-width:540px;width:100%;max-height:85vh;overflow:auto;background:#191b18;border:1px solid var(--line);border-radius:14px;padding:25px}
+.close{position:absolute;right:12px;top:12px;background:transparent;border:1px solid var(--line);color:white;border-radius:8px;padding:7px}
+.modal h2{padding-right:25px;line-height:1.3}
+.modal p{color:var(--muted);font-size:13px;line-height:1.8}
+@media(max-width:850px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){header{padding:0 16px;height:65px}.logo{font-size:18px}nav{gap:5px}nav button{padding:9px;font-size:11px}main{padding:0 16px}.hero{padding:43px 0 30px}h1{font-size:42px}.search{gap:7px}.search input{padding:12px;font-size:12px}.primary{padding:0 12px;font-size:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.heading h2{font-size:25px}.catalog-note{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#" style="color:inherit;text-decoration:none">Ciné<span>Teranga</span></a>
+  <nav>
+    <button id="discover" class="active">Découvrir</button>
+    <button id="favorites">Ma liste <span id="count">0</span></button>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <div class="kicker">LE CINÉMA À PORTÉE DE MAIN</div>
+    <h1>Votre prochaine<br><em>histoire commence ici.</em></h1>
+    <p>Explorez des films et des séries et trouvez votre prochain coup de cœur.</p>
+    <form class="search" id="searchForm">
+      <input id="query" placeholder="Rechercher un film ou une série…" aria-label="Rechercher">
+      <button class="primary">Rechercher</button>
+    </form>
+  </div>
+  <section class="catalog">
+    <div class="heading">
+      <div><div class="kicker" id="kicker">À DÉCOUVRIR</div><h2 id="heading">Les tendances</h2></div>
+    </div>
+    <div id="status">Chargement du catalogue…</div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <footer><strong>CinéTeranga</strong><br>Le plaisir du cinéma, simplement.<br>© <span id="year"></span> CinéTeranga. Tous droits réservés.</footer>
+</main>
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <button class="close" id="close">Fermer ✕</button>
+    <div class="kicker">FICHE DU TITRE</div>
+    <h2 id="detailTitle"></h2>
+    <p id="detailText">Chargement des informations…</p>
+    <button class="primary" id="detailSave" style="padding:12px 15px">Ajouter à ma liste</button>
+  </div>
+</div>
+<script>
+const API="https://curiousapis.name.ng/full_movie";
+const $=id=>document.getElementById(id);
+let items=[],saved=[],mode="trending",selected=null;
+try{saved=JSON.parse(localStorage.getItem("ct-saved")||"[]");if(!Array.isArray(saved))saved=[]}catch{saved=[]}
+$("year").textContent=new Date().getFullYear();
+function title(m){return String(m.title||m.name||m.Title||"Titre non renseigné")}
+function id(m){return String(m.id||m.imdbID||m.imdb_id||m.slug||title(m))}
+function poster(m){return m.poster||m.Poster||m.image||m.posterUrl||m.poster_url||""}
+function year(m){return m.year||m.Year||m.releaseYear||m.release_date||""}
+function rating(m){return m.rating||m.imdbRating||m.vote_average||""}
+function updateCount(){$("count").textContent=saved.length}
+function isSaved(m){return saved.some(x=>id(x)===id(m))}
+function save(m){saved=isSaved(m)?saved.filter(x=>id(x)!==id(m)):[m,...saved];try{localStorage.setItem("ct-saved",JSON.stringify(saved))}catch{}updateCount();render()}
+function render(){
+  const grid=$("grid");grid.innerHTML="";
+  $("status").style.display=items.length?"none":"block";
+  if(!items.length&&mode==="saved")$("status").textContent="Votre liste est vide. Ajoutez des titres depuis le catalogue.";
+  else if(!items.length&&mode==="search")$("status").textContent="Aucun résultat. Vérifiez le titre ou réessayez.";
+  if(!items.length)return;
+  items.forEach(m=>{
+    const card=document.createElement("article");card.className="card";
+    const action=document.createElement("button");action.className="card-action";
+    const art=document.createElement("div");art.className="poster";
+    const fb=document.createElement("span");fb.className="fallback";fb.textContent="CINÉTERANGA";art.append(fb);
+    if(poster(m)){const img=document.createElement("img");img.loading="lazy";img.src=poster(m);img.alt="Affiche de "+title(m);img.onerror=()=>img.remove();art.append(img)}
+    const mark=document.createElement("button");mark.className="save"+(isSaved(m)?" on":"");mark.textContent=isSaved(m)?"★":"☆";mark.setAttribute("aria-label","Ajouter ou retirer des favoris");mark.onclick=e=>{e.stopPropagation();save(m)};
+    art.append(mark);action.append(art);action.onclick=()=>details(m);
+    const info=document.createElement("div");info.className="info";
+    const t=document.createElement("div");t.className="title";t.textContent=title(m);
+    const meta=document.createElement("div");meta.className="meta";meta.textContent=[year(m),rating(m)?"★ "+rating(m):""].filter(Boolean).join(" · ");
+    info.append(t,meta);card.append(action,info);grid.append(card);
+  });
+}
+async function load(){
+  if(mode==="saved"){items=saved;render();return}
+  const q=$("query").value.trim();
+  if(mode==="search"&&!q){items=[];$("status").style.display="block";$("status").textContent="Saisissez un titre dans la barre de recherche.";render();return}
+  $("status").style.display="block";$("status").textContent="Recherche des titres…";$("grid").innerHTML="";
+  try{
+    const url=API+(mode==="trending"?"/trending?q=popular":"/search?q="+encodeURIComponent(q));
+    const res=await fetch(url,{headers:{Accept:"application/json"}});
+    if(!res.ok)throw Error(res.status===401?"L’API demande une autorisation.":res.status===404?"La route API est introuvable. Vérifiez l’adresse auprès du fournisseur.":"Le service est indisponible (HTTP "+res.status+").");
+    const data=await res.json();
+    items=Array.isArray(data)?data:Array.isArray(data.results)?data.results:Array.isArray(data.items)?data.items:Array.isArray(data.data)?data.data:[];
+    if(!items.length)$("status").textContent="Aucun titre reçu. L’API peut avoir une structure différente.";
+    render();
+  }catch(e){
+    items=[];$("grid").innerHTML="";$("status").style.display="block";
+    $("status").textContent="Impossible de charger le catalogue : "+(e.message||"connexion refusée")+". Cela peut venir de l’API ou de ses règles CORS. Réessayez plus tard.";
+  }
+}
+function setMode(next){
+  mode=next;$("discover").classList.toggle("active",next!=="saved");$("favorites").classList.toggle("active",next==="saved");
+  $("heading").textContent=next==="saved"?"Ma liste":next==="search"?"Résultats de recherche":"Les tendances";
+  $("kicker").textContent=next==="saved"?"VOTRE SÉLECTION":next==="search"?"RECHERCHE":"À DÉCOUVRIR";
+  load();
+}
+async function details(m){
+  selected=m;$("detailTitle").textContent=title(m);$("detailText").textContent=m.overview||m.plot||m.description||"Résumé non disponible.";
+  $("detailSave").textContent=isSaved(m)?"Retirer de ma liste":"Ajouter à ma liste";$("overlay").style.display="grid";
+  const movieId=m.id||m.imdbID||m.imdb_id;
+  if(!movieId)return;
+  try{
+    const res=await fetch(API+"/detail?id="+encodeURIComponent(movieId));
+    if(res.ok){const data=await res.json();const d=data.data||data;if(d&&typeof d==="object")$("detailText").textContent=d.overview||d.plot||d.description||$("detailText").textContent}
+  }catch{}
+}
+$("searchForm").addEventListener("submit",e=>{e.preventDefault();setMode("search")});
+$("discover").onclick=()=>{ $("query").value="";setMode("trending")};
+$("favorites").onclick=()=>setMode("saved");
+$("close").onclick=()=>$("overlay").style.display="none";
+$("overlay").onclick=e=>{if(e.target===$("overlay"))$("overlay").style.display="none"};
+$("detailSave").onclick=()=>{if(selected){save(selected);$("detailSave").textContent=isSaved(selected)?"Retirer de ma liste":"Ajouter à ma liste"}};
+updateCount();load();
+</script>
+</body>
+</html>
