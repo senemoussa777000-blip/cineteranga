@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101110">
-<title>CinéTeranga — Films & Séries</title>
+<title>CinéTeranga — Films, Séries & Animés</title>
 <style>
 :root{color-scheme:dark;--bg:#101110;--panel:#191b18;--line:#30322c;--text:#f2f0e9;--muted:#a2a398;--gold:#d7b77e}
 *{box-sizing:border-box}
@@ -12,8 +12,9 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-seri
 header{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 6%;position:sticky;top:0;background:#101110f2;z-index:5}
 .logo{font-weight:700;font-size:21px;letter-spacing:-.7px}.logo span{color:var(--gold);font-weight:400}
 button,input{font:inherit}button{cursor:pointer}
-nav{display:flex;gap:10px}
-nav button,.secondary{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px 13px}
+nav{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button,.secondary{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px 13px;white-space:nowrap;flex-shrink:0}
 nav button.active{border-color:var(--gold);color:var(--gold)}
 main{max-width:1200px;margin:auto;padding:0 5%}
 .hero{padding:62px 0 40px;border-bottom:1px solid var(--line)}
@@ -29,6 +30,9 @@ section.catalog{padding:35px 0 60px}
 .heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:22px}
 h2{font:500 29px Georgia,serif;margin:8px 0 0}
 #status{color:var(--muted);font-size:13px;line-height:1.6;padding:20px 0}
+.notice{background:var(--panel);border:1px solid var(--gold);border-radius:10px;padding:14px 16px;margin-bottom:20px;font-size:13px;line-height:1.7;color:var(--muted)}
+.notice strong{color:var(--text)}
+.notice a{color:var(--gold)}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:23px 16px}
 .card{min-width:0}
 .poster{aspect-ratio:2/2.85;background:linear-gradient(145deg,#303127,#191b18);border:1px solid var(--line);border-radius:9px;overflow:hidden;position:relative;display:grid;place-items:center}
@@ -47,6 +51,15 @@ footer strong{color:var(--text)}
 .close{position:absolute;right:12px;top:12px;background:transparent;border:1px solid var(--line);color:white;border-radius:8px;padding:7px}
 .modal h2{padding-right:25px;line-height:1.3}
 .modal p{color:var(--muted);font-size:13px;line-height:1.8}
+.sub{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:bold;margin-top:20px}
+.trailer{position:relative;aspect-ratio:16/9;margin-top:12px}
+.trailer iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px}
+.freevideo{width:100%;border-radius:10px;margin-top:12px;background:#000}
+.providers{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.provider{display:flex;align-items:center;gap:8px;background:#101110;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:12px}
+.provider img{width:28px;height:28px;border-radius:6px;object-fit:cover}
+.watchlink{display:inline-block;margin-top:14px;color:var(--gold);font-size:13px}
+.watchnone{color:var(--muted);font-size:13px;line-height:1.7;margin-top:10px}
 @media(max-width:850px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:540px){header{padding:0 16px;height:65px}.logo{font-size:18px}nav{gap:5px}nav button{padding:9px;font-size:11px}main{padding:0 16px}.hero{padding:43px 0 30px}h1{font-size:42px}.search{gap:7px}.search input{padding:12px;font-size:12px}.primary{padding:0 12px;font-size:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.heading h2{font-size:25px}.catalog-note{display:none}}
 </style>
@@ -57,6 +70,9 @@ footer strong{color:var(--text)}
   <nav>
     <button id="discover" class="active">Découvrir</button>
     <button id="recent">Récents</button>
+    <button id="series">Séries</button>
+    <button id="anime">Animés</button>
+    <button id="free">Gratuit</button>
     <button id="favorites">Ma liste <span id="count">0</span></button>
   </nav>
 </header>
@@ -64,7 +80,7 @@ footer strong{color:var(--text)}
   <div class="hero">
     <div class="kicker">LE CINÉMA À PORTÉE DE MAIN</div>
     <h1>Votre prochaine<br><em>histoire commence ici.</em></h1>
-    <p>Explorez des films et des séries et trouvez votre prochain coup de cœur.</p>
+    <p>Explorez des films, des séries et des animés, regardez les bandes-annonces et profitez de films gratuits.</p>
     <form class="search" id="searchForm">
       <input id="query" placeholder="Rechercher un film ou une série…" aria-label="Rechercher">
       <button class="primary">Rechercher</button>
@@ -74,6 +90,7 @@ footer strong{color:var(--text)}
     <div class="heading">
       <div><div class="kicker" id="kicker">À DÉCOUVRIR</div><h2 id="heading">Les tendances</h2></div>
     </div>
+    <div class="notice" id="freeBanner" style="display:none"><strong>Regarder gratuitement, légalement.</strong><br>Les films ci-dessous sont dans le domaine public : ils se regardent directement dans l'appli, sans compte. Pour les animés gratuits avec pubs, <a href="https://www.crunchyroll.com/" target="_blank" rel="noopener">ouvre Crunchyroll</a>.</div>
     <div id="status">Chargement du catalogue…</div>
     <div class="grid" id="grid"></div>
   </section>
@@ -85,6 +102,9 @@ footer strong{color:var(--text)}
     <div class="kicker">FICHE DU TITRE</div>
     <h2 id="detailTitle"></h2>
     <p id="detailText">Chargement des informations…</p>
+    <div id="trailerWrap"></div>
+    <div id="freeWrap"></div>
+    <div id="watchWrap"></div>
     <button class="primary" id="detailSave" style="padding:12px 15px">Ajouter à ma liste</button>
   </div>
 </div>
@@ -93,21 +113,28 @@ footer strong{color:var(--text)}
 const API="https://curiousapis.name.ng/full_movie";
 const TMDB="https://api.themoviedb.org/3";
 const TMDB_IMG="https://image.tmdb.org/t/p/w500";
+const TMDB_LOGO="https://image.tmdb.org/t/p/w45";
 const TMDB_TOKEN=(window.TMDB_CONFIG&&window.TMDB_CONFIG.accessToken)||"";
 const useTmdb=()=>!!TMDB_TOKEN;
 const $=id=>document.getElementById(id);
 let items=[],saved=[],mode="trending",selected=null;
 try{saved=JSON.parse(localStorage.getItem("ct-saved")||"[]");if(!Array.isArray(saved))saved=[]}catch{saved=[]}
 $("year").textContent=new Date().getFullYear();
+const FREE_FILMS=[
+ {id:"free-his-girl-friday",source:"free",media:"movie",title:"La Dame du vendredi",year:"1940",rating:"",poster:TMDB_IMG+"/rF7zYsS6dnoRRONU4FhvtMeYC2a.jpg",overview:"Comédie culte de Howard Hawks : un rédacteur en chef tente de retenir sa meilleure journaliste, bien décidée à se remarier.",video:"https://archive.org/download/HisGirlFriday/MoviePowderPresentsHisGirlFriday_512kb.mp4"},
+ {id:"free-the-general",source:"free",media:"movie",title:"Le Mécano de la Générale",year:"1926",rating:"",poster:TMDB_IMG+"/ex8MlNRaariy2gRBFpMbLAoLwWT.jpg",overview:"Buster Keaton aux commandes de sa locomotive dans ce chef-d'œuvre du cinéma muet, poursuite légendaire pendant la guerre de Sécession.",video:"https://archive.org/download/TheGeneral/The_General_512kb.mp4"},
+ {id:"free-white-zombie",source:"free",media:"movie",title:"Les Morts-vivants",year:"1932",rating:"",poster:TMDB_IMG+"/2uCSK57qlOfFTW0Vj1dX1nZl9ua.jpg",overview:"Le tout premier film de zombies, avec Bela Lugosi en maître vaudou. Un classique de l'horreur des années 30.",video:"https://archive.org/download/WhiteZombie/White_Zombie_512kb.mp4"},
+ {id:"free-steamboat-bill",source:"free",media:"movie",title:"Cadet d'eau douce",year:"1928",rating:"",poster:TMDB_IMG+"/zygJMsmXxeyDc1N67OCZc8xtq4I.jpg",overview:"Buster Keaton dans une comédie burlesque : un fils maladroit rejoint le bateau de son père, entre gags et tempête.",video:"https://archive.org/download/SteamboatBillJr/Steamboat_Bill.Jr_512kb.mp4"}
+];
 function title(m){return String(m.title||m.name||m.Title||"Titre non renseigné")}
 function id(m){return String(m.id||m.imdbID||m.imdb_id||m.slug||title(m))}
 function poster(m){return m.poster||m.Poster||m.image||m.posterUrl||m.poster_url||""}
 function year(m){return m.year||m.Year||m.releaseYear||m.release_date||""}
 function rating(m){return m.rating||m.imdbRating||m.vote_average||""}
 function setSource(text){$("source").textContent=text}
-function fromTmdb(m){
+function fromTmdb(m,media){
   return {
-    id:m.id,source:"tmdb",tmdbId:m.id,
+    id:m.id,source:"tmdb",tmdbId:m.id,media:media||"movie",
     title:m.title||m.name||"Titre non renseigné",
     poster:m.poster_path?TMDB_IMG+m.poster_path:"",
     year:(m.release_date||m.first_air_date||"").slice(0,4),
@@ -115,12 +142,17 @@ function fromTmdb(m){
     overview:m.overview||""
   };
 }
-function fromCurious(m){return Object.assign({},m,{source:"curious"})}
-async function fetchTmdb(path){
+function fromCurious(m){return Object.assign({},m,{source:"curious",media:"movie"})}
+async function fetchTmdb(path,media){
   const res=await fetch(TMDB+path,{headers:{Accept:"application/json",Authorization:"Bearer "+TMDB_TOKEN}});
   if(!res.ok)throw Error("TMDB indisponible (HTTP "+res.status+").");
   const data=await res.json();
-  return (Array.isArray(data.results)?data.results:[]).map(fromTmdb);
+  return (Array.isArray(data.results)?data.results:[]).map(m=>fromTmdb(m,media));
+}
+async function fetchTmdbJson(path){
+  const res=await fetch(TMDB+path,{headers:{Accept:"application/json",Authorization:"Bearer "+TMDB_TOKEN}});
+  if(!res.ok)throw Error("TMDB indisponible (HTTP "+res.status+").");
+  return res.json();
 }
 async function fetchCurious(path){
   const res=await fetch(API+path,{headers:{Accept:"application/json"}});
@@ -148,21 +180,34 @@ function render(){
     art.append(mark);action.append(art);action.onclick=()=>details(m);
     const info=document.createElement("div");info.className="info";
     const t=document.createElement("div");t.className="title";t.textContent=title(m);
-    const meta=document.createElement("div");meta.className="meta";meta.textContent=[year(m),rating(m)?"★ "+rating(m):""].filter(Boolean).join(" · ");
+    const meta=document.createElement("div");meta.className="meta";meta.textContent=[year(m),rating(m)?"★ "+rating(m):"",m.media==="tv"?"Série":m.source==="free"?"Gratuit":""].filter(Boolean).join(" · ");
     info.append(t,meta);card.append(action,info);grid.append(card);
   });
 }
 async function load(){
   if(mode==="saved"){items=saved;render();return}
+  if(mode==="free"){items=FREE_FILMS.slice();setSource("Catalogue : gratuit — domaine public (Internet Archive)");render();return}
   const q=$("query").value.trim();
   if(mode==="search"&&!q){items=[];$("status").style.display="block";$("status").textContent="Saisissez un titre dans la barre de recherche.";render();return}
   $("status").style.display="block";$("status").textContent="Recherche des titres…";$("grid").innerHTML="";
   try{
     if(useTmdb()){
       try{
-        if(mode==="trending")items=await fetchTmdb("/movie/popular?language=fr-FR&page=1");
-        else if(mode==="recent")items=await fetchTmdb("/movie/now_playing?language=fr-FR&page=1");
-        else items=await fetchTmdb("/search/movie?language=fr-FR&include_adult=false&query="+encodeURIComponent(q));
+        if(mode==="trending")items=await fetchTmdb("/movie/popular?language=fr-FR&page=1","movie");
+        else if(mode==="recent")items=await fetchTmdb("/movie/now_playing?language=fr-FR&page=1","movie");
+        else if(mode==="series")items=await fetchTmdb("/tv/popular?language=fr-FR&page=1","tv");
+        else if(mode==="anime"){
+          const films=await fetchTmdb("/discover/movie?language=fr-FR&page=1&with_genres=16&with_keywords=210024&sort_by=popularity.desc&include_adult=false","movie");
+          let series=[];
+          try{series=await fetchTmdb("/discover/tv?language=fr-FR&page=1&with_genres=16&with_keywords=210024&sort_by=popularity.desc&include_adult=false","tv")}catch{}
+          items=films.concat(series);
+        }
+        else{
+          const films=await fetchTmdb("/search/movie?language=fr-FR&include_adult=false&query="+encodeURIComponent(q),"movie");
+          let series=[];
+          try{series=await fetchTmdb("/search/tv?language=fr-FR&include_adult=false&query="+encodeURIComponent(q),"tv")}catch{}
+          items=films.concat(series);
+        }
         setSource("Catalogue : TMDB");
         if(!items.length)$("status").textContent="Aucun titre reçu de TMDB.";
         render();return;
@@ -170,6 +215,7 @@ async function load(){
         setSource("Catalogue : gratuit (TMDB indisponible, repli automatique)");
       }
     }
+    if(mode==="series"||mode==="anime"){items=[];$("status").textContent="Les séries et les animés nécessitent TMDB. Ajoutez config.js avec votre jeton pour les voir.";render();return}
     if(mode==="trending")items=await fetchCurious("/trending?q=popular");
     else if(mode==="recent")items=await fetchCurious("/trending?q=popular");
     else items=await fetchCurious("/search?q="+encodeURIComponent(q));
@@ -181,27 +227,103 @@ async function load(){
     $("status").textContent="Impossible de charger le catalogue : "+(e.message||"connexion refusée")+". Cela peut venir de l’API ou de ses règles CORS. Réessayez plus tard.";
   }
 }
+const MODE_TEXT={
+ trending:["Les tendances","À DÉCOUVRIR"],
+ recent:["Au cinéma en ce moment","AU CINÉMA"],
+ series:["Séries populaires","SÉRIES"],
+ anime:["Animés","ANIMÉS"],
+ free:["Films gratuits","GRATUIT"],
+ saved:["Ma liste","VOTRE SÉLECTION"],
+ search:["Résultats de recherche","RECHERCHE"]
+};
 function setMode(next){
   mode=next;
-  $("discover").classList.toggle("active",next==="trending");
-  $("recent").classList.toggle("active",next==="recent");
-  $("favorites").classList.toggle("active",next==="saved");
-  $("heading").textContent=next==="saved"?"Ma liste":next==="search"?"Résultats de recherche":next==="recent"?"Au cinéma en ce moment":"Les tendances";
-  $("kicker").textContent=next==="saved"?"VOTRE SÉLECTION":next==="search"?"RECHERCHE":next==="recent"?"AU CINÉMA":"À DÉCOUVRIR";
+  ["discover","recent","series","anime","free","favorites"].forEach((b,i)=>$(b).classList.toggle("active",["trending","recent","series","anime","free","saved"][i]===next));
+  const t=MODE_TEXT[next]||MODE_TEXT.trending;
+  $("heading").textContent=t[0];$("kicker").textContent=t[1];
+  $("freeBanner").style.display=next==="free"?"block":"none";
   load();
 }
+function clearDetailExtras(){
+  $("trailerWrap").innerHTML="";$("freeWrap").innerHTML="";$("watchWrap").innerHTML="";
+}
+function pickTrailer(videos){
+  const list=(videos||[]).filter(v=>v.site==="YouTube"&&v.type==="Trailer");
+  if(!list.length)return null;
+  return list.find(v=>v.iso_639_1==="fr")||list.find(v=>v.iso_639_1==="en")||list[0];
+}
+async function loadTrailer(m){
+  if(m.source!=="tmdb"||!m.tmdbId||!useTmdb())return;
+  try{
+    const kind=m.media==="tv"?"tv":"movie";
+    const data=await fetchTmdbJson("/"+kind+"/"+encodeURIComponent(m.tmdbId)+"/videos?language=fr-FR");
+    const tr=pickTrailer(data.results||[]);
+    if(!tr)return;
+    const wrap=$("trailerWrap");
+    const sub=document.createElement("div");sub.className="sub";sub.textContent="BANDE-ANNONCE";wrap.append(sub);
+    const box=document.createElement("div");box.className="trailer";
+    const fr=document.createElement("iframe");
+    fr.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(tr.key);
+    fr.setAttribute("allow","accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture");
+    fr.setAttribute("allowfullscreen","");
+    fr.title="Bande-annonce de "+title(m);
+    box.append(fr);wrap.append(box);
+  }catch{}
+}
+const REGION_LABEL={SN:"au Sénégal",FR:"en France",US:"aux États-Unis"};
+async function loadWatch(m){
+  if(m.source!=="tmdb"||!m.tmdbId||!useTmdb())return;
+  try{
+    const kind=m.media==="tv"?"tv":"movie";
+    const data=await fetchTmdbJson("/"+kind+"/"+encodeURIComponent(m.tmdbId)+"/watch/providers");
+    const all=data.results||{};
+    const wrap=$("watchWrap");
+    const sub=document.createElement("div");sub.className="sub";sub.textContent="OÙ REGARDER";wrap.append(sub);
+    for(const region of ["SN","FR","US"]){
+      const entry=all[region];
+      const flat=(entry&&entry.flatrate)||[];
+      if(!flat.length)continue;
+      const line=document.createElement("div");line.className="watchnone";line.textContent="En streaming "+(REGION_LABEL[region]||region)+" :";wrap.append(line);
+      const row=document.createElement("div");row.className="providers";
+      flat.forEach(p=>{
+        const chip=document.createElement("span");chip.className="provider";
+        if(p.logo_path){const img=document.createElement("img");img.src=TMDB_LOGO+p.logo_path;img.alt="Logo "+p.provider_name;img.loading="lazy";chip.append(img)}
+        const nm=document.createElement("span");nm.textContent=p.provider_name;chip.append(nm);row.append(chip);
+      });
+      wrap.append(row);
+      if(entry.link){const a=document.createElement("a");a.className="watchlink";a.href=entry.link;a.target="_blank";a.rel="noopener";a.textContent="Voir les options sur TMDB ↗";wrap.append(a)}
+      return;
+    }
+    const none=document.createElement("div");none.className="watchnone";none.textContent="Aucune plateforme de streaming trouvée pour ce titre.";wrap.append(none);
+  }catch{}
+}
+function showFreePlayer(m){
+  const wrap=$("freeWrap");
+  const sub=document.createElement("div");sub.className="sub";sub.textContent="REGARDER GRATUITEMENT";wrap.append(sub);
+  const video=document.createElement("video");
+  video.className="freevideo";video.controls=true;video.preload="metadata";video.src=m.video;
+  wrap.append(video);
+  const note=document.createElement("div");note.className="watchnone";note.textContent="Film du domaine public — gratuit. Source : Internet Archive.";wrap.append(note);
+}
 async function details(m){
-  selected=m;$("detailTitle").textContent=title(m);$("detailText").textContent=m.overview||m.plot||m.description||"Résumé non disponible.";
+  selected=m;clearDetailExtras();
+  $("detailTitle").textContent=title(m);
+  $("detailText").textContent=m.overview||m.plot||m.description||"Résumé non disponible.";
   $("detailSave").textContent=isSaved(m)?"Retirer de ma liste":"Ajouter à ma liste";$("overlay").style.display="grid";
+  if(m.source==="free"){showFreePlayer(m);return}
   if(m.source==="tmdb"&&m.tmdbId){
+    const kind=m.media==="tv"?"tv":"movie";
     try{
-      const res=await fetch(TMDB+"/movie/"+encodeURIComponent(m.tmdbId)+"?language=fr-FR",{headers:{Accept:"application/json",Authorization:"Bearer "+TMDB_TOKEN}});
-      if(res.ok){
-        const d=await res.json();
+      const d=await fetchTmdbJson("/"+kind+"/"+encodeURIComponent(m.tmdbId)+"?language=fr-FR");
+      if(kind==="tv"){
+        const extra=[d.number_of_seasons?d.number_of_seasons+" saison"+(d.number_of_seasons>1?"s":""):"",d.number_of_episodes?d.number_of_episodes+" épisodes":"",d.first_air_date?"Première diffusion : "+d.first_air_date.slice(0,4):"",(d.genres||[]).map(g=>g.name).join(", ")].filter(Boolean).join(" · ");
+        $("detailText").textContent=(extra?extra+"\n\n":"")+(d.overview||$("detailText").textContent);
+      }else{
         const extra=[d.runtime?d.runtime+" min":"",(d.genres||[]).map(g=>g.name).join(", ")].filter(Boolean).join(" · ");
         $("detailText").textContent=(extra?extra+"\n\n":"")+(d.overview||$("detailText").textContent);
       }
     }catch{}
+    loadTrailer(m);loadWatch(m);
     return;
   }
   const movieId=m.id||m.imdbID||m.imdb_id;
@@ -214,9 +336,12 @@ async function details(m){
 $("searchForm").addEventListener("submit",e=>{e.preventDefault();setMode("search")});
 $("discover").onclick=()=>{ $("query").value="";setMode("trending")};
 $("recent").onclick=()=>{ $("query").value="";setMode("recent")};
+$("series").onclick=()=>{ $("query").value="";setMode("series")};
+$("anime").onclick=()=>{ $("query").value="";setMode("anime")};
+$("free").onclick=()=>{ $("query").value="";setMode("free")};
 $("favorites").onclick=()=>setMode("saved");
-$("close").onclick=()=>$("overlay").style.display="none";
-$("overlay").onclick=e=>{if(e.target===$("overlay"))$("overlay").style.display="none"};
+$("close").onclick=()=>{clearDetailExtras();$("overlay").style.display="none"};
+$("overlay").onclick=e=>{if(e.target===$("overlay")){clearDetailExtras();$("overlay").style.display="none"}};
 $("detailSave").onclick=()=>{if(selected){save(selected);$("detailSave").textContent=isSaved(selected)?"Retirer de ma liste":"Ajouter à ma liste"}};
 updateCount();load();
 </script>
