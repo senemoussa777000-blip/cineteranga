@@ -1,0 +1,53 @@
+name: Build CinéTeranga APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Installer Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Installer le SDK Android
+        uses: android-actions/setup-android@v3
+
+      - name: Installer les dépendances
+        run: npm install
+
+      - name: Copier config.js dans www (si présent)
+        run: |
+          if [ -f config.js ]; then cp config.js www/config.js; fi
+
+      - name: Synchroniser Capacitor
+        run: npx cap sync
+
+      - name: Télécharger gradle-wrapper.jar
+        run: |
+          curl -L -o android/gradle/wrapper/gradle-wrapper.jar https://raw.githubusercontent.com/gradle/gradle/v8.2.1/gradle/wrapper/gradle-wrapper.jar
+          chmod +x android/gradlew
+
+      - name: Compiler l'APK debug
+        run: |
+          cd android
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Publier l'APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: cineteranga-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
