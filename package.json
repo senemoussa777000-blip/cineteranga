@@ -1,0 +1,1 @@
+{"dependencies":{"@capacitor/android":"^6.0.0","@capacitor/core":"^6.0.0"},"description":"CinéTeranga — Le cinéma, chez vous.","devDependencies":{"@capacitor/cli":"^6.0.0"},"name":"cineteranga","private":true,"scripts":{"sync":"cap sync"},"version":"1.0.0"}
