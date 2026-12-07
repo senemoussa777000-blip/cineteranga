@@ -26,7 +26,8 @@ jobs:
       - name: Installer le SDK Android
         uses: android-actions/setup-android@v3
         with:
-  packages: platform-tools
+          packages: platform-tools
+
       - name: Installer les dépendances
         run: npm install
 
